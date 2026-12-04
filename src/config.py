@@ -29,7 +29,7 @@ class Settings:
     fallback_llm_models: tuple[str, ...] = tuple(
         m.strip()
         for m in os.getenv(
-            "GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite,gemini-4-hydrogen"
+            "GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite"
         ).split(",")
         if m.strip()
     )
@@ -45,7 +45,7 @@ def get_settings() -> Settings:
     """Return fresh Settings reading current environment variables."""
     load_dotenv(PROJECT_ROOT / ".env", override=False)
     fallback_raw = os.getenv(
-        "GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite,gemini-4-hydrogen"
+        "GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite"
     )
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),

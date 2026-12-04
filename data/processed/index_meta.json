@@ -1,6 +1,6 @@
 {
   "embed_model": "gemini-embedding-001",
-  "num_chunks": 15,
+  "num_chunks": 17,
   "embedding_dim": 768,
   "normalized": true,
   "similarity_metric": "cosine (dot product on unit-normalized vectors)"

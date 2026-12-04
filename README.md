@@ -10,7 +10,7 @@ Built without opaque framework abstractions so every stage—HTML ingestion, str
 
 ```text
 PIB HTML Page ──▶ [ingest.py] ──▶ [chunker.py] ──▶ [embeddings.py] ──▶ [vector_store.py]
- (single URL)      #PdfDiv DOM      15 chunks        gemini-embedding-001   embeddings.npy
+ (single URL)      #PdfDiv DOM      17 chunks        gemini-embedding-001   embeddings.npy
                    cleaning &       (200-500w)       RETRIEVAL_DOCUMENT     + chunks.json
                    heading parse                     L2-normalized (768d)
 
@@ -52,7 +52,7 @@ User Question ──▶ [embeddings.py] ──▶ [vector_store.py] ──▶ [r
 2. **Exact Cosine Similarity (`VectorStore.search`):** Computes `scores = embeddings @ query_vector` (dot product on unit-normalized vectors equals cosine similarity) and selects the top-$k$ chunks above `MIN_SIMILARITY` (default `0.62`).
 3. **Abstention Guardrail:** If no chunk clears `MIN_SIMILARITY`, the pipeline abstains immediately without calling the LLM, returning:
    > *"I cannot find this information in the provided PIB document on India's Health Transformation."*
-4. **Grounded Generation (`src/rag.py`):** Formats the retrieved chunks with `[chunk_id]`, `section_title`, and similarity score into a strict prompt for `gemini-3.5-flash-lite` (with automatic transient fallback to `gemini-3.1-flash-lite`, `temperature=0.1`, `store=False`) instructing it to answer concisely using **only** the provided chunks and cite `[chunk_id]` inline.
+4. **Grounded Generation (`src/rag.py`):** Formats the retrieved chunks with `[chunk_id]`, `section_title`, and similarity score into a strict prompt for `gemini-3.5-flash-lite` (with automatic transient fallback to `gemini-3.1-flash-lite`, `store=False`) instructing it to answer concisely using **only** the provided chunks and cite `[chunk_id]` inline.
 5. **Interfaces (`src/cli.py`, `src/app.py`):** Both an interactive CLI and a lightweight Streamlit web UI display the grounded answer alongside retrieved section titles, cosine scores, and source snippets.
 
 ---
@@ -140,10 +140,11 @@ pib-health-rag/
 │   ├── config.py          # Environment & hyperparameter configuration
 │   ├── embeddings.py      # GeminiEmbedder (asymmetric retrieval + L2 norm)
 │   ├── ingest.py          # PIB HTML downloader & DOM cleaner
-│   ├── rag.py             # Grounded prompt builder, abstention, Gemini 4 Hydrogen
+│   ├── rag.py             # Grounded prompt builder, abstention, Gemini generator
 │   └── vector_store.py    # Exact cosine similarity index over NumPy
 ├── tests/
 │   ├── test_chunker.py
+│   ├── test_ingest_and_guards.py
 │   ├── test_rag.py
 │   └── test_vector_store.py
 ├── IMPLEMENTATION_NOTE.md

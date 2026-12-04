@@ -2,73 +2,139 @@
   {
     "id": "q01",
     "question": "What is AB-PMJAY and what financial coverage does it provide?",
-    "expected_keywords": ["AB-PMJAY", "5 lakh", "ABDM", "Ayushman"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "5 lakh"
+    ]
   },
   {
     "id": "q02",
     "question": "What expansion was introduced under Ayushman Bharat in October 2024?",
-    "expected_keywords": ["October 2024", "70", "Vaya Vandana", "AB-PMJAY"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "vandana",
+      "70"
+    ]
   },
   {
     "id": "q03",
     "question": "What are Ayushman Arogya Mandirs (AAM) and what services do they provide?",
-    "expected_keywords": ["Ayushman Arogya Mandirs", "primary", "AAM"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "12 free"
+    ]
   },
   {
     "id": "q04",
     "question": "How does PM-ABHIM strengthen pandemic preparedness?",
-    "expected_keywords": ["PM-ABHIM", "pandemic", "urban", "block"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "23,224"
+    ]
   },
   {
     "id": "q05",
     "question": "What is the Ayushman Bharat Digital Mission (ABDM)?",
-    "expected_keywords": ["ABDM", "digital", "ABHA"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "14-digit"
+    ]
   },
   {
     "id": "q06",
     "question": "What initiatives exist under the National Health Mission for maternal health and immunization?",
-    "expected_keywords": ["National Health Mission", "Mission Indradhanush", "U-WIN", "pregnant"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "indradhanush",
+      "u-win"
+    ]
   },
   {
     "id": "q07",
     "question": "What is eSanjeevani and how many consultations has it recorded?",
-    "expected_keywords": ["eSanjeevani", "47 crore", "telemedicine"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "47 crore"
+    ]
   },
   {
     "id": "q08",
     "question": "How does Tele-MANAS support mental healthcare in India?",
-    "expected_keywords": ["Tele-MANAS", "20 languages", "mental health"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "20 languages"
+    ]
   },
   {
     "id": "q09",
     "question": "How is Artificial Intelligence being used in healthcare delivery according to the document?",
-    "expected_keywords": ["CDSS", "Cough Against TB", "MadhuNetrAI"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "cough against tb",
+      "madhunetrai"
+    ]
   },
   {
     "id": "q10",
     "question": "What steps has the government taken for medical education and nursing seats?",
-    "expected_keywords": ["nursing", "157", "medical"],
-    "expected_abstain": false
+    "expected_abstain": false,
+    "expected_facts": [
+      "157",
+      "15,700"
+    ]
   },
   {
     "id": "q11",
     "question": "What is the total budget allocation for the Indian Space Research Organisation (ISRO) in 2026?",
-    "expected_keywords": [],
-    "expected_abstain": true
+    "expected_abstain": true,
+    "expected_facts": []
   },
   {
     "id": "q12",
     "question": "Which country won the FIFA World Cup in 2022?",
-    "expected_keywords": [],
-    "expected_abstain": true
+    "expected_abstain": true,
+    "expected_facts": []
+  },
+  {
+    "id": "q13",
+    "question": "What is the National Tobacco QuitLine number?",
+    "expected_abstain": false,
+    "expected_facts": [
+      "1800-112-356"
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "How many COVID-19 testing labs did India scale up to?",
+    "expected_abstain": false,
+    "expected_facts": [
+      "3,400"
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "How many patients received dialysis under PMNDP?",
+    "expected_abstain": false,
+    "expected_facts": [
+      "31.74 lakh"
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "How many MBBS seats are there in India?",
+    "expected_abstain": true,
+    "expected_facts": []
+  },
+  {
+    "id": "q17",
+    "question": "What is the current maternal mortality ratio in India?",
+    "expected_abstain": true,
+    "expected_facts": []
+  },
+  {
+    "id": "q18",
+    "question": "How much money was allotted to AB-PMJAY in the 2026-27 Union Budget?",
+    "expected_abstain": true,
+    "expected_facts": []
   }
 ]

@@ -38,8 +38,8 @@ class Chunk:
 
 
 def count_words(text: str) -> int:
-    """Count whitespace-delimited words in text."""
-    return len(text.split())
+    """Count whitespace-delimited words, ignoring bare bullet markers and dashes."""
+    return sum(1 for token in text.split() if any(ch.isalnum() for ch in token))
 
 
 def _split_sentences(text: str) -> list[str]:
@@ -139,7 +139,7 @@ def _merge_small_units(
         nonlocal pending_units, pending_words
         if not pending_units:
             return
-        major = pending_units[0].major_section
+        major = " / ".join(dict.fromkeys(u.major_section for u in pending_units))
         titles = [u.section_title for u in pending_units]
         title = titles[0] if len(titles) == 1 else f"{titles[0]} & {titles[-1]}"
         if len(titles) > 2:
@@ -165,7 +165,7 @@ def _merge_small_units(
         if pending_units and unit.major_section != pending_units[0].major_section and pending_words >= min_words:
             flush_pending()
 
-        if pending_units and (pending_words + unit_words > max_words or (pending_words >= target_words and unit_words >= min_words)):
+        if pending_units and (pending_words + unit_words > max_words or (pending_words >= min_words and unit_words >= min_words)):
             flush_pending()
 
         pending_units.append(unit)

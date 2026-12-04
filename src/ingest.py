@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import copy
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 import requests
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag
 
 from src.config import CLEAN_TEXT_PATH, PIB_URL, RAW_HTML_PATH
 
@@ -48,6 +49,35 @@ def normalize_whitespace(text: str) -> str:
     return text.strip()
 
 
+def element_text(tag: Tag) -> str:
+    """Text of an element without inserting spaces between inline <span>/<strong> runs."""
+    parts: list[str] = []
+    for node in tag.descendants:
+        if isinstance(node, Tag):
+            if node.name == "br":
+                parts.append(" ")
+        elif type(node) is NavigableString:
+            parts.append(str(node))
+    return normalize_whitespace("".join(parts))
+
+
+def render_list(tag: Tag, depth: int = 0) -> list[str]:
+    """Render a <ul>/<ol> as bullet lines, keeping nested items indented under their parent."""
+    lines: list[str] = []
+    for li in tag.find_all("li", recursive=False):
+        clone = copy.copy(li)
+        for nested in clone.find_all(["ul", "ol"]):
+            nested.decompose()
+        own = element_text(clone)
+        if own:
+            lines.append(f"{'  ' * depth}- {own}")
+        child_depth = depth + 1 if own else depth
+        for nested in li.find_all(["ul", "ol"]):
+            if nested.find_parent("li") is li:
+                lines.extend(render_list(nested, child_depth))
+    return lines
+
+
 def fetch_pib_html(
     url: str = PIB_URL,
     output_path: Path = RAW_HTML_PATH,
@@ -81,7 +111,7 @@ def _is_heading_paragraph(tag: Tag, text: str) -> bool:
     if not words or len(words) > 20 or text.endswith("."):
         return False
     bold_parts = [
-        normalize_whitespace(b.get_text(" ", strip=True))
+        element_text(b)
         for b in tag.find_all(["strong", "b"])
     ]
     bold_text = " ".join(part for part in bold_parts if part)
@@ -119,18 +149,14 @@ def parse_pib_html(html: str) -> tuple[dict[str, str], list[DocumentBlock]]:
             continue
 
         if tag.name in {"ul", "ol"}:
-            items = [
-                normalize_whitespace(li.get_text(" ", strip=True))
-                for li in tag.find_all("li", recursive=False)
-            ]
-            items = [item for item in items if item]
-            if not items:
+            lines = render_list(tag)
+            if not lines:
                 continue
-            list_text = "\n".join(f"- {item}" for item in items)
+            list_text = "\n".join(lines)
             blocks.append(DocumentBlock(kind="list", text=list_text))
             continue
 
-        text = normalize_whitespace(tag.get_text(" ", strip=True))
+        text = element_text(tag)
         if not text:
             continue
 

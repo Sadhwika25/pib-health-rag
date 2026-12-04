@@ -88,11 +88,15 @@ def main() -> int:
         return 1
 
     if args.question:
-        resp = pipeline.answer(
-            args.question,
-            top_k=args.top_k,
-            min_similarity=args.min_similarity,
-        )
+        try:
+            resp = pipeline.answer(
+                args.question,
+                top_k=args.top_k,
+                min_similarity=args.min_similarity,
+            )
+        except Exception as exc:
+            print(f"Request failed: {exc}", file=sys.stderr)
+            return 1
         _print_response(resp, show_sources=not args.no_sources)
         return 0
 
@@ -109,11 +113,15 @@ def main() -> int:
         if question.lower() in {"exit", "quit", ":q"}:
             print("Goodbye.")
             break
-        resp = pipeline.answer(
-            question,
-            top_k=args.top_k,
-            min_similarity=args.min_similarity,
-        )
+        try:
+            resp = pipeline.answer(
+                question,
+                top_k=args.top_k,
+                min_similarity=args.min_similarity,
+            )
+        except Exception as exc:
+            print(f"Request failed: {exc}", file=sys.stderr)
+            continue
         _print_response(resp, show_sources=not args.no_sources)
     return 0
 

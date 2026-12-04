@@ -42,8 +42,7 @@ class GeminiGenerator:
         api_key: str | None = None,
         model: str | None = None,
         fallback_models: tuple[str, ...] | None = None,
-        temperature: float = 0.1,
-        max_output_tokens: int = 512,
+        max_output_tokens: int = 2048,
     ) -> None:
         settings = get_settings()
         resolved_key = (api_key or settings.gemini_api_key).strip()
@@ -57,7 +56,6 @@ class GeminiGenerator:
             if fallback_models is not None
             else settings.fallback_llm_models
         )
-        self.temperature = temperature
         self.max_output_tokens = max_output_tokens
         self.client = genai.Client(api_key=resolved_key)
         self.last_used_model: str = self.model
@@ -73,13 +71,16 @@ class GeminiGenerator:
                     input=prompt,
                     system_instruction=system_instruction,
                     store=False,
-                    generation_config={
-                        "temperature": self.temperature,
-                        "max_output_tokens": self.max_output_tokens,
-                    },
+                    # Gemini 3.5+ ignores sampling params such as temperature.
+                    # The token cap also counts thinking tokens, so keep headroom.
+                    generation_config={"max_output_tokens": self.max_output_tokens},
                 )
+                text = (interaction.output_text or "").strip()
+                if not text:
+                    last_exc = RuntimeError(f"{candidate_model} returned an empty answer.")
+                    continue
                 self.last_used_model = candidate_model
-                return (interaction.output_text or "").strip()
+                return text
             except Exception as exc:
                 msg = str(exc).lower()
                 is_transient = any(
@@ -92,6 +93,12 @@ class GeminiGenerator:
         if last_exc is not None:
             raise last_exc
         raise RuntimeError("No LLM model candidates configured.")
+
+
+def is_abstention(answer: str) -> bool:
+    """True when the reply is empty or opens with a refusal (a partial answer is not one)."""
+    text = answer.strip().strip("\"'* ").lower()
+    return not text or text.startswith("i cannot find this information")
 
 
 @dataclass(frozen=True)
@@ -178,10 +185,10 @@ class RAGPipeline:
 
         prompt = build_rag_prompt(cleaned, results)
         raw_answer = self.generator.generate(SYSTEM_INSTRUCTION, prompt)
-        abstained = ABSTENTION_MESSAGE.lower() in raw_answer.lower()
+        abstained = is_abstention(raw_answer)
         return RAGResponse(
             question=cleaned,
-            answer=raw_answer or ABSTENTION_MESSAGE,
+            answer=ABSTENTION_MESSAGE if abstained else raw_answer,
             sources=results,
             abstained=abstained,
             top_similarity=top_raw,

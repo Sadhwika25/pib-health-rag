@@ -20,19 +20,20 @@ Rather than applying naive fixed-character sliding windows (which cut across bul
 
 ### C. Storage & Vector Index
 - **Choice:** Local NumPy matrix (`data/processed/embeddings.npy`) paired with `data/processed/chunks.json` and `index_meta.json`, queried via exact matrix-vector dot product (`embeddings @ query_vector`).
-- **Why:** The entire PIB backgrounder comprises under 6,000 words (~15 chunks). Running an external vector database server (Chroma, Qdrant, or Pinecone) for 15 vectors adds operational complexity with zero latency or recall benefit. Because all stored vectors and query vectors are L2-normalized, exact matrix multiplication gives **100% exact cosine similarity** in microseconds with zero approximate-nearest-neighbor error.
+- **Why:** The entire PIB backgrounder comprises under 6,000 words (17 chunks). Running an external vector database server (Chroma, Qdrant, or Pinecone) for 17 vectors adds operational complexity with zero latency or recall benefit. Because all stored vectors and query vectors are L2-normalized, exact matrix multiplication gives **100% exact cosine similarity** in microseconds with zero approximate-nearest-neighbor error.
 
 ### D. LLM & Prompt Design
-- **Choice:** `gemini-3.5-flash-lite` (with automatic fallback to `gemini-3.1-flash-lite` on transient 503/429 spikes) via `client.interactions.create(..., store=False, generation_config={"temperature": 0.1, "max_output_tokens": 512})`.
+- **Choice:** `gemini-3.5-flash-lite` (with automatic fallback to `gemini-3.1-flash-lite` on transient 503/429 spikes or empty replies) via `client.interactions.create(..., store=False, generation_config={"max_output_tokens": 2048})`.
 - **Why & Grounding Guardrails:**
-  1. **Latency & Reliability:** Benchmarking against the live API showed `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` respond in ~1.3–3.6 seconds cleanly, whereas higher-demand frontier tiers occasionally returned transient 503 spikes. Adding explicit transient-error fallback in `GeminiGenerator` keeps both CLI and UI responsive.
-  2. **Two-Layer Anti-Hallucination & Empirical Threshold Calibration:** First, `VectorStore.search` enforces `MIN_SIMILARITY=0.62`. In our 12-question evaluation (`eval/run_eval.py`), in-domain queries scored **0.698–0.780** top cosine similarity while out-of-scope queries (*ISRO 2026 budget*, *2022 FIFA World Cup*) scored **0.487–0.597**—so `0.62` filters irrelevant queries **before** calling the LLM. Second, the `SYSTEM_INSTRUCTION` restricts the model strictly to the provided context chunks, requires inline `[chunk_id]` citations, and instructs exact abstention when unsupported.
-  3. **Low Temperature (`0.1`):** Minimizes creative drift when reporting exact PIB figures (e.g., coverage numbers, dates, and facility counts).
+  1. **Latency & Reliability:** On a single-prompt latency probe, `gemini-3.5-flash-lite` responded in `3.61 s` and `gemini-3.1-flash-lite` in `1.28 s`, whereas `gemini-4-hydrogen` returned a transient 503 high-demand error during earlier testing. Adding explicit transient-error and empty-response fallback in `GeminiGenerator` keeps both CLI and UI responsive.
+  2. **Two-Layer Anti-Hallucination & Threshold Calibration:** First, `VectorStore.search` enforces `MIN_SIMILARITY=0.62`. In our 18-question evaluation (`eval/run_eval.py`), off-topic queries (*ISRO 2026 budget*, *2022 FIFA World Cup*) scored **0.490–0.598** and were blocked before calling the LLM, while in-domain queries scored **0.650–0.805**. Crucially, three on-topic unanswerable questions (*MBBS seats*, *current MMR*, *2026–27 AB-PMJAY budget*) scored **0.624–0.682**—passing the `0.62` threshold—and were cleanly caught by the second layer: the strict `SYSTEM_INSTRUCTION` requiring context-only facts, valid `[chunk_id]` citations, and explicit abstention when unsupported.
+  3. **No Sampling Parameters:** Gemini 3.5+ ignores `temperature`, so grounding relies on the system instruction. The `2048`-token cap leaves headroom for thinking tokens.
 
 ### E. Observed Evaluation Results (`eval/run_eval.py`)
-- **Corpus:** 15 semantic chunks (`chunk_01`–`chunk_15`), min 239 words, max 483 words, 5,853 words total.
-- **In-Domain Retrieval Hit@4:** **10 / 10 (100%)** across queries covering AB-PMJAY, Ayushman Vay Vandana, AAM, PM-ABHIM, ABDM, NHM/U-WIN, eSanjeevani, Tele-MANAS, Healthcare AI, and Medical Education.
-- **Out-of-Domain Abstention Rate:** **2 / 2 (100%)** zero-hallucination abstentions.
+- **Corpus:** 17 semantic chunks (`chunk_01`–`chunk_17`), min 212 words, max 462 words, 5,643 words total (with `PM-ABHIM` and `ABDM` separated into distinct chunks).
+- **Overall Cases Passed (Exact Gold Facts + Valid Citations / Abstention):** **18 / 18 (100%)**
+- **In-Domain Retrieval Hit@4:** **13 / 13 (100%)** across queries covering AB-PMJAY, Ayushman Vay Vandana, AAM, PM-ABHIM, ABDM, NHM/U-WIN, eSanjeevani, Tele-MANAS, Healthcare AI, Medical Education, Tobacco QuitLine, COVID-19 labs, and PMNDP dialysis.
+- **Unanswerable / Out-of-Domain Abstention Rate:** **5 / 5 (100%)** (2 off-topic blocked at threshold + 3 on-topic unanswerable refused by the grounded prompt).
 
 ---
 
@@ -47,8 +48,10 @@ Rather than applying naive fixed-character sliding windows (which cut across bul
 ## 3. Limitations & What I Would Improve with 2 More Days
 
 ### Current Limitations
+- **Infographics Are Not Ingested:** Only HTML text is extracted. The page contains images (three of them in *Medical Education and Workforce*) whose figures the assistant cannot answer from.
+- **Source Inconsistencies:** The page cites both 12 new functional AIIMS and 22 new AIIMS, and gives generic-medicine savings as both 50–90% and 50–80%.
 - **Dense-Only Retrieval Blind Spots:** Pure semantic embeddings can occasionally under-rank exact acronym or rare numeric matches (e.g., specific scheme abbreviations like `U-WIN` or `PM-ABHIM` when phrased tersely).
-- **Static Similarity Threshold:** A single global `MIN_SIMILARITY` cutoff may need tuning across terse vs. verbose queries.
+- **Static Similarity Threshold:** A single global `MIN_SIMILARITY` cutoff filters clearly off-topic questions (`0.490–0.598`) but cannot separate on-topic unanswerable questions (`0.624–0.682`) from answerable ones (`0.650–0.805`) on its own.
 - **Single-Turn Q&A:** Follow-up questions (e.g., *"Tell me more about its expansion in 2024"*) are not rewritten with conversation history.
 
 ### 2-Day Improvement Roadmap
