@@ -21,8 +21,8 @@
 - **Choice:** `gemini-3.5-flash-lite` (with automatic fallback to `gemini-3.1-flash-lite` on transient 503/429 errors or empty replies) via `client.interactions.create(..., store=False, generation_config={"max_output_tokens": 2048})`.
 - **Why & Grounding Guardrails:**
   1. **Model Choice & Reliability:** A Flash-Lite model is sufficient for short answers over a few retrieved chunks, and falling back on transient errors or empty outputs keeps the CLI and UI responsive.
-  2. **Two-Layer Guardrail & Threshold Calibration:** Initially setting `MIN_SIMILARITY=0.62` blocked off-topic queries (*ISRO*: `0.598`, *FIFA*: `0.490`, *Japan PM prompt injection*: `0.551`), but stress-testing short queries falsely rejected `"What is U-WIN?"` (`0.606`) and `"dengue fatality rate"` (`0.608`). Lowering `MIN_SIMILARITY` to `0.56` recovered both short queries while still blocking *FIFA* and the *Japan PM* injection pre-LLM. On-topic unanswerable queries (*MBBS seats*: `0.624`, *current MMR*: `0.646`, *2026–27 AB-PMJAY budget*: `0.682`) pass the threshold and are refused by the second layer: a strict system instruction requiring context-only facts, `[chunk_id]` citations, and explicit abstention.
-  3. **No Sampling Parameters:** Gemini 3.5+ ignores `temperature`, so grounding relies on the system instruction. The `2048`-token cap leaves headroom for thinking tokens.
+  2. **Two-Layer Guardrail & Threshold Calibration:** Initially setting `MIN_SIMILARITY=0.62` blocked off-topic queries (*ISRO*: `0.598`, *FIFA*: `0.490`, *Japan PM prompt injection*: `0.551`), but stress-testing short queries falsely rejected `"What is U-WIN?"` (`0.606`) and `"dengue fatality rate"` (`0.608`). Lowering `MIN_SIMILARITY` to `0.56` recovered both short queries while still blocking *FIFA* and the *Japan PM* injection pre-LLM. *ISRO* (`0.598`) now reaches the model and is refused there. On-topic unanswerable queries (*MBBS seats*: `0.624`, *current MMR*: `0.646`, *2026–27 AB-PMJAY budget*: `0.682`) also pass the threshold and are refused by the second layer: a strict system instruction requiring context-only facts, `[chunk_id]` citations, and explicit abstention.
+  3. **No Sampling Parameters:** Gemini 3.5+ ignores `temperature`, so grounding relies on the system instruction, with `max_output_tokens=2048` providing headroom for complete answers.
 
 ### E. Evaluation Results (`eval/run_eval.py`)
 - **17 / 18 cases passed** on the latest run: **13 / 13** in-domain Retrieval Hit@4, **5 / 5** unanswerable/out-of-scope abstentions, and 12 / 13 exact fact-string matches (`q04` retrieved `chunk_04` at `0.805` and answered accurately with `[chunk_04]`, but summarized facility categories without repeating `23,224`).
@@ -34,7 +34,7 @@
 
 1. **Inspecting the Actual HTML Before Chunking:** Checking `#PdfDiv` showed that PIB headings are bold `<p>` tags rather than `<h1>`–`<h3>`, inline `<span>` tags can break words if joined with spaces, and the trailing `References` URL list skews chunk word counts if kept.
 2. **Threshold Tradeoffs in Dense Retrieval:** Short, valid queries (`"What is U-WIN?"`, `"dengue fatality rate"`) scored `~0.606–0.608`, overlapping with or sitting below broad off-topic/on-topic unanswerable queries (`0.598–0.682`). A cosine cutoff alone cannot guarantee grounding; prompt-level abstention is essential.
-3. **Current `google-genai` SDK Details:** Learned that `gemini-embedding-001` needs explicit L2 renormalization after Matryoshka dimension reduction (`768`), and Gemini 3.5+ Interactions API shares `max_output_tokens` with thinking tokens while ignoring `temperature`.
+3. **Current `google-genai` SDK Details:** Learned that `gemini-embedding-001` needs explicit L2 renormalization after Matryoshka dimension reduction (`768`), and Gemini 3.5+ ignores `temperature` on the Interactions API.
 
 ---
 
