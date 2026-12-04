@@ -2,7 +2,6 @@
 
 **Source Document:** Press Information Bureau (PIB) Backgrounder — *"India's Health Transformation"* (`PRID=2269699`)
 
----
 
 ## 1. Design Choices & Rationale
 
@@ -28,7 +27,6 @@
 - **17 / 18 cases passed** on the latest run: **13 / 13** in-domain Retrieval Hit@4, **5 / 5** unanswerable/out-of-scope abstentions, and 12 / 13 exact fact-string matches (`q04` retrieved `chunk_04` at `0.805` and answered accurately with `[chunk_04]`, but summarized facility categories without repeating `23,224`).
 - This is a small, hand-written regression set on one page rather than a general accuracy benchmark.
 
----
 
 ## 2. What I Had to Learn & Research
 
@@ -36,7 +34,6 @@
 2. **Threshold Tradeoffs in Dense Retrieval:** Short, valid queries (`"What is U-WIN?"`, `"dengue fatality rate"`) scored `~0.606–0.608`, overlapping with or sitting below broad off-topic/on-topic unanswerable queries (`0.598–0.682`). A cosine cutoff alone cannot guarantee grounding; prompt-level abstention is essential.
 3. **Current `google-genai` SDK Details:** Learned that `gemini-embedding-001` needs explicit L2 renormalization after Matryoshka dimension reduction (`768`), and Gemini 3.5+ ignores `temperature` on the Interactions API.
 
----
 
 ## 3. Limitations & What I Would Improve with 2 More Days
 
