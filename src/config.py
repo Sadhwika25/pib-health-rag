@@ -35,7 +35,7 @@ class Settings:
     )
     embedding_dim: int = int(os.getenv("EMBEDDING_DIM", "768"))
     top_k: int = int(os.getenv("TOP_K", "4"))
-    min_similarity: float = float(os.getenv("MIN_SIMILARITY", "0.62"))
+    min_similarity: float = float(os.getenv("MIN_SIMILARITY", "0.56"))
     min_chunk_words: int = 200
     max_chunk_words: int = 500
     target_chunk_words: int = 340
@@ -54,5 +54,5 @@ def get_settings() -> Settings:
         fallback_llm_models=tuple(m.strip() for m in fallback_raw.split(",") if m.strip()),
         embedding_dim=int(os.getenv("EMBEDDING_DIM", "768")),
         top_k=int(os.getenv("TOP_K", "4")),
-        min_similarity=float(os.getenv("MIN_SIMILARITY", "0.62")),
+        min_similarity=float(os.getenv("MIN_SIMILARITY", "0.56")),
     )
