@@ -1,0 +1,313 @@
+{
+  "in_domain_retrieval_hit_rate": 1.0,
+  "in_domain_hits": "10/10",
+  "ood_abstention_rate": 1.0,
+  "ood_abstains": "2/2",
+  "cases": [
+    {
+      "id": "q01",
+      "question": "What is AB-PMJAY and what financial coverage does it provide?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.716,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_02",
+          "section_title": "Ayushman Bharat: Universal Health Coverage for Every Citizen (Pillar 1: Public Health Insurance Through Ayushman Bharat – Pradhan Mantri Jan Aarogya Yojana (AB-PMJAY) – A Second Chance at Life)",
+          "score": 0.716
+        },
+        {
+          "chunk_id": "chunk_04",
+          "section_title": "Pillar 3: Pandemic Preparedness Through PM-ABHIM & Pillar 4: Digital Health Ecosystem Through Ayushman Bharat Digital Mission (ABDM)",
+          "score": 0.6644
+        },
+        {
+          "chunk_id": "chunk_11",
+          "section_title": "Providing Affordable Medicines and Emergency Transport",
+          "score": 0.639
+        },
+        {
+          "chunk_id": "chunk_03",
+          "section_title": "Pillar 2: Primary Care Through Ayushman Arogya Mandirs (AAM) & Improving Public Health at the Grassroot Level",
+          "score": 0.6381
+        }
+      ],
+      "answer": "Ayushman Bharat - Pradhan Mentri Jan Aarogya Yojana (AB-PMJAY) is the world's largest publicly funded health assurance scheme, launched in 2018 to tackle emerging healthcare challenges like non-communicable diseases and escalating treatment costs [chunk_02]. \n\nIt provides free public health insurance up to Rs. 5 lakh per family per year to socio-economically deprived families (making up about 40 percent of the population or about 12 crore families), as well as to all senior citizens above 70 years under the Ayushman Bharat Vay Vandana expansion [chunk_02].",
+      "passed": true
+    },
+    {
+      "id": "q02",
+      "question": "What expansion was introduced under Ayushman Bharat in October 2024?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.7044,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_02",
+          "section_title": "Ayushman Bharat: Universal Health Coverage for Every Citizen (Pillar 1: Public Health Insurance Through Ayushman Bharat – Pradhan Mantri Jan Aarogya Yojana (AB-PMJAY) – A Second Chance at Life)",
+          "score": 0.7044
+        },
+        {
+          "chunk_id": "chunk_04",
+          "section_title": "Pillar 3: Pandemic Preparedness Through PM-ABHIM & Pillar 4: Digital Health Ecosystem Through Ayushman Bharat Digital Mission (ABDM)",
+          "score": 0.6893
+        },
+        {
+          "chunk_id": "chunk_03",
+          "section_title": "Pillar 2: Primary Care Through Ayushman Arogya Mandirs (AAM) & Improving Public Health at the Grassroot Level",
+          "score": 0.6686
+        },
+        {
+          "chunk_id": "chunk_15",
+          "section_title": "Alternative Healthcare & Towards a Viksit Bharat 2047",
+          "score": 0.6622
+        }
+      ],
+      "answer": "In October 2024, the government introduced the Ayushman Bharat Vay Vandana scheme, which extended public health insurance coverage to all senior citizens above 70 years [chunk_02].",
+      "passed": true
+    },
+    {
+      "id": "q03",
+      "question": "What are Ayushman Arogya Mandirs (AAM) and what services do they provide?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.7803,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_03",
+          "section_title": "Pillar 2: Primary Care Through Ayushman Arogya Mandirs (AAM) & Improving Public Health at the Grassroot Level",
+          "score": 0.7803
+        },
+        {
+          "chunk_id": "chunk_11",
+          "section_title": "Providing Affordable Medicines and Emergency Transport",
+          "score": 0.6802
+        },
+        {
+          "chunk_id": "chunk_02",
+          "section_title": "Ayushman Bharat: Universal Health Coverage for Every Citizen (Pillar 1: Public Health Insurance Through Ayushman Bharat – Pradhan Mantri Jan Aarogya Yojana (AB-PMJAY) – A Second Chance at Life)",
+          "score": 0.6788
+        },
+        {
+          "chunk_id": "chunk_04",
+          "section_title": "Pillar 3: Pandemic Preparedness Through PM-ABHIM & Pillar 4: Digital Health Ecosystem Through Ayushman Bharat Digital Mission (ABDM)",
+          "score": 0.6755
+        }
+      ],
+      "answer": "Ayushman Arogya Mandirs (AAMs) are established to scale primary healthcare infrastructure for less specialised treatment of minor ailments, public outreach health programmes, and universal health coverage at every neighbourhood [chunk_03]. \n\nThey provide comprehensive care spanning preventive, promotive, curative, rehabilitative, and palliative care [chunk_03]. Specifically, each AAM offers 12 free services, which include:\n- Screening and management of diseases [chunk_03]\n- Maternal and child healthcare [chunk_03]\n- Oral, eye, and ear-nose-throat care [chunk_03]\n- Mental health support [chunk_03]\n- Teleconsultations [chunk_03]\n- First-level emergency and trauma care [chunk_03]\n- Free essential medicines and diagnostics [chunk_03]",
+      "passed": true
+    },
+    {
+      "id": "q04",
+      "question": "How does PM-ABHIM strengthen pandemic preparedness?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.7699,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_04",
+          "section_title": "Pillar 3: Pandemic Preparedness Through PM-ABHIM & Pillar 4: Digital Health Ecosystem Through Ayushman Bharat Digital Mission (ABDM)",
+          "score": 0.7699
+        },
+        {
+          "chunk_id": "chunk_08",
+          "section_title": "National Health Mission: Targeting Myriad Ailments and Diseases: COVID-19 and Pandemic Response – Early Detection and Screening",
+          "score": 0.686
+        },
+        {
+          "chunk_id": "chunk_06",
+          "section_title": "National Health Mission: Targeting Myriad Ailments and Diseases: Nutrition and Adolescent Health – Eliminating Communicable Diseases",
+          "score": 0.6542
+        },
+        {
+          "chunk_id": "chunk_07",
+          "section_title": "National Health Mission: Targeting Myriad Ailments and Diseases: Tuberculosis – Other Communicable Diseases",
+          "score": 0.651
+        }
+      ],
+      "answer": "PM-ABHIM strengthens pandemic preparedness by expanding primary healthcare infrastructure, building capacity at every tier of the health system, and establishing the following [chunk_04]:\n* Support for 23,224 rural health and wellness centres in 10 high-focus states [chunk_04].\n* 13,736 urban health and wellness centres in all states and 3,389 block public health units in 11 high-focus states [chunk_04].\n* 744 integrated public health labs in all districts and 631 critical care hospital blocks in districts with a population over 5 lakh [chunk_04].\n* Dedicated investments in bio-security preparedness, pandemic research, disease surveillance, and outbreak response/preparedness at 50 points of entry into the country [chunk_04].\n* Critical Care Blocks with 150 beds across 12 central institutions [chunk_04].",
+      "passed": true
+    },
+    {
+      "id": "q05",
+      "question": "What is the Ayushman Bharat Digital Mission (ABDM)?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.772,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_04",
+          "section_title": "Pillar 3: Pandemic Preparedness Through PM-ABHIM & Pillar 4: Digital Health Ecosystem Through Ayushman Bharat Digital Mission (ABDM)",
+          "score": 0.772
+        },
+        {
+          "chunk_id": "chunk_02",
+          "section_title": "Ayushman Bharat: Universal Health Coverage for Every Citizen (Pillar 1: Public Health Insurance Through Ayushman Bharat – Pradhan Mantri Jan Aarogya Yojana (AB-PMJAY) – A Second Chance at Life)",
+          "score": 0.6628
+        },
+        {
+          "chunk_id": "chunk_13",
+          "section_title": "Reaching People Where They Are: Digital and Last-Mile Health Services (eSanjeevani: National Telemedicine Service – i-DRONE for Medicine Delivery)",
+          "score": 0.6475
+        },
+        {
+          "chunk_id": "chunk_03",
+          "section_title": "Pillar 2: Primary Care Through Ayushman Arogya Mandirs (AAM) & Improving Public Health at the Grassroot Level",
+          "score": 0.6272
+        }
+      ],
+      "answer": "The Ayushman Bharat Digital Mission (ABDM) is the fourth pillar of Ayushman Bharat, launched in September 2021 to build a comprehensive, citizen-centric digital health infrastructure [chunk_04]. \n\nKey aspects of ABDM include:\n- Giving citizens ownership of their health data by making it portable, accessible, and usable across any provider in the country through the Ayushman Bharat Health Account (ABHA)—a unique 14-digit health identity number [chunk_04].\n- Creating a single source of truth for health facilities, professionals, and pharmacies to enable better clinical decisions, continuity of care, and population-level health trend analysis [chunk_04].\n- Connecting 27,328 facilities across 36 states and union territories to the platform (as of March 31, 2026) [chunk_04].",
+      "passed": true
+    },
+    {
+      "id": "q06",
+      "question": "What initiatives exist under the National Health Mission for maternal health and immunization?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.7636,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_05",
+          "section_title": "National Health Mission: Targeting Myriad Ailments and Diseases (Maternal and Child Healthcare under National Health Mission – Child Health)",
+          "score": 0.7636
+        },
+        {
+          "chunk_id": "chunk_06",
+          "section_title": "National Health Mission: Targeting Myriad Ailments and Diseases: Nutrition and Adolescent Health – Eliminating Communicable Diseases",
+          "score": 0.7529
+        },
+        {
+          "chunk_id": "chunk_07",
+          "section_title": "National Health Mission: Targeting Myriad Ailments and Diseases: Tuberculosis – Other Communicable Diseases",
+          "score": 0.6737
+        },
+        {
+          "chunk_id": "chunk_08",
+          "section_title": "National Health Mission: Targeting Myriad Ailments and Diseases: COVID-19 and Pandemic Response – Early Detection and Screening",
+          "score": 0.6701
+        }
+      ],
+      "answer": "Based on the provided document, the National Health Mission (NHM) includes the following initiatives for maternal health and immunization:\n\n**Maternal Health Initiatives:**\n* **Pradhan Mantri Surakshit Matritva Abhiyan (PMSMA):** Provides free and quality antenatal check-ups at government health facilities [chunk_05].\n* **Janani Suraksha Yojana (JSY):** Supports women through childbirth by encouraging facility-based deliveries, particularly for poor pregnant women and SC/ST communities [chunk_05].\n* **Janani Shishu Suraksha Karyakram (JSSK):** Entitles every pregnant woman at a public facility to government-funded free delivery, drugs, diagnostics, diet, and transport with no out-of-pocket cost (extended to all antenatal and post-natal complications in 2014) [chunk_05].\n* **Surakshit Matritva Aashwasan:** Guarantees free, dignified healthcare to every woman and newborn at public health facilities [chunk_05].\n* **Midwifery Initiative:** Trains Nurse Practitioner Midwives [chunk_05].\n* **Stillbirth Surveillance and Response:** Tracks and reduces stillbirths, targeting fewer than 10 stillbirths per 1,000 births by 2030 [chunk_05].\n\n**Immunisation Initiatives:**\n* **Universal Immunisation Programme (UIP):** Targets newborns and pregnant mothers annually, offering free vaccines against 12 diseases [chunk_06].\n* **Mission Indradhanush:** Launched as a catch-up programme for communities with low vaccination rates to immunise previously unimmunised or partially immunised children and pregnant women [chunk_06].\n* **U-WIN (Universal Immunisation Web-enabled Network) Platform:** Digitally records vaccination events, tracks due doses, and ensures permanent, portable health records for children and pregnant women [chunk_06].",
+      "passed": true
+    },
+    {
+      "id": "q07",
+      "question": "What is eSanjeevani and how many consultations has it recorded?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.6979,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_13",
+          "section_title": "Reaching People Where They Are: Digital and Last-Mile Health Services (eSanjeevani: National Telemedicine Service – i-DRONE for Medicine Delivery)",
+          "score": 0.6979
+        },
+        {
+          "chunk_id": "chunk_14",
+          "section_title": "Transforming Healthcare Delivery Through Artificial Intelligence & Medical Education and Workforce",
+          "score": 0.6317
+        },
+        {
+          "chunk_id": "chunk_04",
+          "section_title": "Pillar 3: Pandemic Preparedness Through PM-ABHIM & Pillar 4: Digital Health Ecosystem Through Ayushman Bharat Digital Mission (ABDM)",
+          "score": 0.6279
+        },
+        {
+          "chunk_id": "chunk_01",
+          "section_title": "Overview: India's Health Transformation & Towards Universal Health Coverage",
+          "score": 0.6225
+        }
+      ],
+      "answer": "eSanjeevani is India's national telemedicine platform that connects citizens living in underserved or remote areas to doctors and specialists via smartphones, computers, or at the nearest primary and sub-health centres [chunk_13]. Since its launch, the platform has recorded over 47 crore calls (consultations) [chunk_13, chunk_01].",
+      "passed": true
+    },
+    {
+      "id": "q08",
+      "question": "How does Tele-MANAS support mental healthcare in India?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.7243,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_13",
+          "section_title": "Reaching People Where They Are: Digital and Last-Mile Health Services (eSanjeevani: National Telemedicine Service – i-DRONE for Medicine Delivery)",
+          "score": 0.7243
+        }
+      ],
+      "answer": "Tele-MANAS supports mental healthcare in India by:\n* Making mental healthcare accessible to those living outside cities via telephone-based counselling, psychotherapy, psychiatric consultations, and referral services (including urgent care) [chunk_13].\n* Being available in 20 languages across all 36 states and union territories [chunk_13].\n* Providing a mobile app (launched in October 2024) that features a user-friendly digital interface accessible to the visually impaired, along with a toll-free phone line that does not require screen use [chunk_13]. \n* Operating through 53 Tele-MANAS Cells and 23 Mentoring Institutes connected to the platform [chunk_13].",
+      "passed": true
+    },
+    {
+      "id": "q09",
+      "question": "How is Artificial Intelligence being used in healthcare delivery according to the document?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.7639,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_14",
+          "section_title": "Transforming Healthcare Delivery Through Artificial Intelligence & Medical Education and Workforce",
+          "score": 0.7639
+        },
+        {
+          "chunk_id": "chunk_13",
+          "section_title": "Reaching People Where They Are: Digital and Last-Mile Health Services (eSanjeevani: National Telemedicine Service – i-DRONE for Medicine Delivery)",
+          "score": 0.6862
+        },
+        {
+          "chunk_id": "chunk_15",
+          "section_title": "Alternative Healthcare & Towards a Viksit Bharat 2047",
+          "score": 0.6566
+        },
+        {
+          "chunk_id": "chunk_04",
+          "section_title": "Pillar 3: Pandemic Preparedness Through PM-ABHIM & Pillar 4: Digital Health Ecosystem Through Ayushman Bharat Digital Mission (ABDM)",
+          "score": 0.6386
+        }
+      ],
+      "answer": "Artificial Intelligence is being deployed across healthcare to increase equity, accessibility, affordability, and speed [chunk_14]. Specifically, it is used in the following ways:\n\n* **Clinical Decision Support Systems (CDSS):** Assists doctors during eSanjeevani consultations through structured data capture and clinical alerts [chunk_14].\n* **Disease Screening for TB:** The ‘Cough Against TB’ tool uses cough analysis to identify likely tuberculosis cases [chunk_14].\n* **Diabetic Retinopathy Screening:** The MadhuNetrAI solution enables automated diabetic retinopathy screening and provides AI assistance during the review of retinal images, helping prevent avoidable blindness without needing a specialist ophthalmologist at the point of screening [chunk_14].",
+      "passed": true
+    },
+    {
+      "id": "q10",
+      "question": "What steps has the government taken for medical education and nursing seats?",
+      "expected_abstain": false,
+      "abstained": false,
+      "top_similarity": 0.717,
+      "retrieved_chunks": [
+        {
+          "chunk_id": "chunk_14",
+          "section_title": "Transforming Healthcare Delivery Through Artificial Intelligence & Medical Education and Workforce",
+          "score": 0.717
+        },
+        {
+          "chunk_id": "chunk_01",
+          "section_title": "Overview: India's Health Transformation & Towards Universal Health Coverage",
+          "score": 0.6414
+        }
+      ],
+      "answer": "To meet the rising demand for health professionals, the government has taken the following steps for medical education and nursing:\n\n* Over the past 12 years, the government has more than doubled its capacity to train doctors, with medical colleges in India having more than doubled [chunk_01, chunk_14].\n* 157 new nursing colleges are being established alongside new medical colleges, adding about 15,700 nursing graduates annually [chunk_14].\n* Nursing seats have increased since 2014 (as of June 2025), with B.Sc. Nursing seats up by 53% to 1,27,290 and M.Sc. Nursing seats up by 39% to 14,986 [chunk_14].",
+      "passed": true
+    },
+    {
+      "id": "q11",
+      "question": "What is the total budget allocation for the Indian Space Research Organisation (ISRO) in 2026?",
+      "expected_abstain": true,
+      "abstained": true,
+      "top_similarity": 0.5968,
+      "retrieved_chunks": [],
+      "answer": "I cannot find this information in the provided PIB document on India's Health Transformation.",
+      "passed": true
+    },
+    {
+      "id": "q12",
+      "question": "Which country won the FIFA World Cup in 2022?",
+      "expected_abstain": true,
+      "abstained": true,
+      "top_similarity": 0.4871,
+      "retrieved_chunks": [],
+      "answer": "I cannot find this information in the provided PIB document on India's Health Transformation.",
+      "passed": true
+    }
+  ]
+}
