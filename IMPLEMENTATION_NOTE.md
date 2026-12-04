@@ -24,7 +24,7 @@ To keep answers grounded, I used both a similarity cutoff and prompt rules:
 2. On-topic but unanswerable questions (*MBBS seats*: `0.624`, *current MMR*: `0.646`, *2026-27 AB-PMJAY budget*: `0.682`) score high enough to pass `0.56`, so the system prompt instructs the model to rely strictly on the retrieved chunks, cite `[chunk_id]`, and refuse when the answer is not in the text.
 
 ### Evaluation (`eval/run_eval.py`)
-On an 18-question test set I wrote for the document, 17/18 passed: 13/13 in-domain Retrieval Hit@4, 5/5 refusals on unanswerable/off-topic questions, and 12/13 exact fact matches. The one miss (`q04`, `chunk_04` at `0.805`) gave a valid cited answer about PM-ABHIM centres, just without printing the exact number `23,224`. Because these 18 questions were written against the same page, this acts as a sanity check rather than a general accuracy benchmark.
+On an 18-question test set built for this document, 17/18 passed: 13/13 in-domain Retrieval Hit@4, 5/5 refusals on unanswerable/off-topic questions, and 12/13 exact fact matches. The one miss (`q04`, `chunk_04` at `0.805`) gave a valid cited answer about PM-ABHIM centres, just without printing the exact number `23,224`. Because these 18 questions were written against the same page, this acts as a sanity check rather than a general accuracy benchmark.
 
 ## 2. What I Had to Learn
 - Inspecting the PIB HTML first was necessary because the page uses bold `<p>` tags instead of `<h1>`-`<h3>` headings, breaks words across inline `<span>` tags if text is joined blindly, and puts a long `References` URL list at the bottom.
