@@ -1,51 +1,40 @@
 # Implementation Note: RAG Q&A Assistant on India's Health Transformation
 
-**Source Document:** Press Information Bureau (PIB) Backgrounder — *"India's Health Transformation"* (`PRID=2269699`)
+Source: Press Information Bureau (PIB) Backgrounder - "India's Health Transformation" (`PRID=2269699`)
+Repository: https://github.com/Sadhwika25/pib-health-rag
 
+## 1. Design Choices
 
-## 1. Design Choices & Rationale
+### Ingestion and Chunking
+In `src/ingest.py`, I parsed only the `#PdfDiv` container from the PIB page instead of scraping the whole page. Inspecting the HTML showed that section headings are actually bold `<p>` tags rather than `<h2>` or `<h3>` elements, and there is a long `References` section full of raw URLs at the bottom. My parser detects short, fully bold paragraphs as headings, preserves nested bullet lists, avoids breaking words across inline `<span>` tags, and drops the trailing URL list.
 
-### A. Ingestion & Structure-Aware Chunking
-`src/ingest.py` reads the `#PdfDiv` container of the PIB page. Section headings there are bold `<p>` paragraphs rather than `<h2>`/`<h3>` tags, so the parser treats short, fully bold paragraphs as headings, preserves nested list hierarchy, avoids splitting words across inline `<span>` tags, and drops the `References` footer. `src/chunker.py` splits along these sections instead of using fixed-size character windows, merging short sibling sections (such as *eSanjeevani* / *Tele-MANAS* / *i-DRONE*) and separating *PM-ABHIM* and *ABDM*. All 17 resulting chunks are 212–462 words. Each chunk is embedded with its section titles prefixed to preserve context.
+In `src/chunker.py`, I chunked along section boundaries rather than using fixed character windows so each scheme stays intact. Short adjacent subsections (like *eSanjeevani*, *Tele-MANAS*, and *i-DRONE*) are merged together, while *PM-ABHIM* and *ABDM* stay in separate chunks. That produced 17 chunks between 212 and 462 words. I prefixed each chunk's section titles when computing embeddings so short sub-sections keep their parent context.
 
-### B. Embedding Model Choice
-- **Choice:** `gemini-embedding-001` via the `google-genai` SDK (`output_dimensionality=768`, L2-normalized `float32`).
-- **Why:** It supports separate task types for documents and queries (`RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY`), 768 dimensions keeps the index compact, and using one SDK for embeddings and generation avoids heavy local ML dependencies (no PyTorch). An `Embedder` protocol allows swapping in a local model cleanly.
+### Embedding Model
+I used `gemini-embedding-001` via the `google-genai` SDK with `output_dimensionality=768` and L2 normalization (`float32`). It supports separate `RETRIEVAL_DOCUMENT` and `RETRIEVAL_QUERY` task types, and using the same SDK as generation keeps dependencies light without needing PyTorch locally. I also kept an `Embedder` interface in `src/embeddings.py` so swapping in a local model later is straightforward.
 
-### C. Storage & Vector Index
-- **Choice:** Local NumPy matrix (`data/processed/embeddings.npy`) paired with `data/processed/chunks.json` and `index_meta.json`, queried via exact matrix-vector dot product (`embeddings @ query_vector`).
-- **Why:** With only 17 chunks, an external vector database adds operational complexity without benefit. On unit-normalized vectors, a dot product gives exact cosine similarity.
+### Storage and Vector Index
+Embeddings are stored in a local NumPy matrix (`data/processed/embeddings.npy`) alongside `data/processed/chunks.json` and `index_meta.json`. Search in `src/vector_store.py` is just a dot product (`embeddings @ query_vector`). Since both sides are L2-normalized, the dot product equals cosine similarity, and for 17 chunks an external vector DB like Chroma or Pinecone would only add setup overhead.
 
-### D. LLM & Prompt Design
-- **Choice:** `gemini-3.5-flash-lite` (with automatic fallback to `gemini-3.1-flash-lite` on transient 503/429 errors or empty replies) via `client.interactions.create(..., store=False, generation_config={"max_output_tokens": 2048})`.
-- **Why & Grounding Guardrails:**
-  1. **Model Choice & Reliability:** A Flash-Lite model is sufficient for short answers over a few retrieved chunks, and falling back on transient errors or empty outputs keeps the CLI and UI responsive.
-  2. **Two-Layer Guardrail & Threshold Calibration:** Initially setting `MIN_SIMILARITY=0.62` blocked off-topic queries (*ISRO*: `0.598`, *FIFA*: `0.490`, *Japan PM prompt injection*: `0.551`), but stress-testing short queries falsely rejected `"What is U-WIN?"` (`0.606`) and `"dengue fatality rate"` (`0.608`). Lowering `MIN_SIMILARITY` to `0.56` recovered both short queries while still blocking *FIFA* and the *Japan PM* injection pre-LLM. *ISRO* (`0.598`) now reaches the model and is refused there. On-topic unanswerable queries (*MBBS seats*: `0.624`, *current MMR*: `0.646`, *2026–27 AB-PMJAY budget*: `0.682`) also pass the threshold and are refused by the second layer: a strict system instruction requiring context-only facts, `[chunk_id]` citations, and explicit abstention.
-  3. **No Sampling Parameters:** Gemini 3.5+ ignores `temperature`, so grounding relies on the system instruction, with `max_output_tokens=2048` providing headroom for complete answers.
+### LLM and Prompt Design
+Answers are generated with `gemini-3.5-flash-lite` (falling back to `gemini-3.1-flash-lite` on 503/429 errors or empty replies) using `client.interactions.create(..., store=False, generation_config={"max_output_tokens": 2048})`. I did not pass `temperature` because Gemini 3.5+ ignores sampling parameters.
 
-### E. Evaluation Results (`eval/run_eval.py`)
-- **17 / 18 cases passed** on the latest run: **13 / 13** in-domain Retrieval Hit@4, **5 / 5** unanswerable/out-of-scope abstentions, and 12 / 13 exact fact-string matches (`q04` retrieved `chunk_04` at `0.805` and answered accurately with `[chunk_04]`, but summarized facility categories without repeating `23,224`).
-- This is a small, hand-written regression set on one page rather than a general accuracy benchmark.
+To keep answers grounded, I used both a similarity cutoff and prompt rules:
+1. I originally set `MIN_SIMILARITY=0.62`, which blocked off-topic questions like *ISRO budget* (`0.598`), *FIFA World Cup* (`0.490`), and a *Japan PM* prompt injection (`0.551`). When I tested shorter real queries, though, `"What is U-WIN?"` (`0.606`) and `"dengue fatality rate"` (`0.608`) got falsely rejected. Lowering the cutoff to `0.56` fixed both while still catching *FIFA* and the *Japan PM* prompt before calling the LLM (*ISRO* at `0.598` now reaches the model and is refused there).
+2. On-topic but unanswerable questions (*MBBS seats*: `0.624`, *current MMR*: `0.646`, *2026-27 AB-PMJAY budget*: `0.682`) score high enough to pass `0.56`, so the system prompt instructs the model to rely strictly on the retrieved chunks, cite `[chunk_id]`, and refuse when the answer is not in the text.
 
+### Evaluation (`eval/run_eval.py`)
+On an 18-question test set I wrote for the document, 17/18 passed: 13/13 in-domain Retrieval Hit@4, 5/5 refusals on unanswerable/off-topic questions, and 12/13 exact fact matches. The one miss (`q04`, `chunk_04` at `0.805`) gave a valid cited answer about PM-ABHIM centres, just without printing the exact number `23,224`. Because these 18 questions were written against the same page, this acts as a sanity check rather than a general accuracy benchmark.
 
-## 2. What I Had to Learn & Research
+## 2. What I Had to Learn
+- Inspecting the PIB HTML first was necessary because the page uses bold `<p>` tags instead of `<h1>`-`<h3>` headings, breaks words across inline `<span>` tags if text is joined blindly, and puts a long `References` URL list at the bottom.
+- Seeing `"What is U-WIN?"` (`0.606`) score lower than `"AB-PMJAY 2026-27 budget"` (`0.682`) taught me that a cosine threshold alone cannot stop hallucinations; it only filters blatantly off-topic queries, while prompt-level refusal has to catch on-topic gaps.
+- Using `gemini-embedding-001` at 768 dimensions requires explicit L2 normalization afterward, and Gemini 3.5+ ignores `temperature` on the Interactions API.
 
-1. **Inspecting the Actual HTML Before Chunking:** Checking `#PdfDiv` showed that PIB headings are bold `<p>` tags rather than `<h1>`–`<h3>`, inline `<span>` tags can break words if joined with spaces, and the trailing `References` URL list skews chunk word counts if kept.
-2. **Threshold Tradeoffs in Dense Retrieval:** Short, valid queries (`"What is U-WIN?"`, `"dengue fatality rate"`) scored `~0.606–0.608`, overlapping with or sitting below broad off-topic/on-topic unanswerable queries (`0.598–0.682`). A cosine cutoff alone cannot guarantee grounding; prompt-level abstention is essential.
-3. **Current `google-genai` SDK Details:** Learned that `gemini-embedding-001` needs explicit L2 renormalization after Matryoshka dimension reduction (`768`), and Gemini 3.5+ ignores `temperature` on the Interactions API.
+## 3. Limitations and Next Steps (With 2 More Days)
+- Only HTML text is extracted, so figures inside infographics (such as the three images under *Medical Education and Workforce*) are skipped.
+- The source page itself has minor internal inconsistencies, such as citing both 12 new functional AIIMS and 22 new AIIMS, and listing generic-medicine savings as both 50-90% and 50-80%.
+- Pure dense retrieval can score exact acronyms slightly lower than expected (like `U-WIN` at `0.606`).
+- Conversations are single-turn only, without follow-up query rewriting.
 
-
-## 3. Limitations & What I Would Improve with 2 More Days
-
-### Current Limitations
-- **Infographics are not ingested:** The page's images, including three in *Medical Education and Workforce*, are skipped.
-- **Source inconsistencies:** The page cites both 12 new functional AIIMS and 22 new AIIMS, and generic-medicine savings of both 50–90% and 50–80%.
-- **Dense-only retrieval** can under-rank exact acronyms or numbers (e.g., `U-WIN` scoring `0.606`).
-- **A single similarity threshold** cannot separate on-topic unanswerable questions from answerable ones.
-- **Single-turn only:** follow-up questions are not rewritten using history.
-
-### 2-Day Improvement Roadmap
-1. **Hybrid retrieval:** combine BM25 with dense scores using Reciprocal Rank Fusion so exact scheme acronyms like `U-WIN` score higher.
-2. **Reranking and sentence-level citations:** rerank top candidates and highlight supporting sentences in the UI.
-3. **Faithfulness evaluation:** a larger benchmark with claim-level groundedness checks.
-4. **Query rewriting** for multi-turn follow-up questions.
+With two extra days, I would combine BM25 keyword search with embeddings via Reciprocal Rank Fusion, rerank top chunks and highlight supporting sentences in the UI, expand the evaluation set with claim-level groundedness checks, and add query rewriting for multi-turn questions.
